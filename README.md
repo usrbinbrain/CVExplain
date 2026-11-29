@@ -4,9 +4,10 @@ O CVExplain consulta vulnerabilidades na NVD e gera análises defensivas em port
 
 ## Iniciar com Docker
 
-Com o Docker Desktop e o Ollama em execução, confira se o modelo está disponível e suba a aplicação.
+Com o Docker Desktop e o Ollama em execução, obtenha o repositorio, confira se o modelo está disponível e suba a aplicação.
 
 ```powershell
+git clone https://github.com/usrbinbrain/CVExplain.git
 ollama list
 docker compose up -d --build --remove-orphans
 ```
