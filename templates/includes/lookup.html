@@ -1,0 +1,8 @@
+<form class="lookup-form" action="{% url 'lookup' %}" method="get">
+  <label for="{{ lookup_form.cve_id.id_for_label }}">{{ lookup_form.cve_id.label }}</label>
+  <div class="lookup-control">
+    {{ lookup_form.cve_id }}
+    <button class="button primary" type="submit">Consultar CVE <span aria-hidden="true">→</span></button>
+  </div>
+  {{ lookup_form.cve_id.errors }}
+</form>

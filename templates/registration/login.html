@@ -1,0 +1,13 @@
+{% extends 'registration/auth_layout.html' %}
+{% block title %}Entrar · CVExplain{% endblock %}
+{% block auth_content %}
+  <h1 id="auth-title">Entrar</h1>
+  <p>Acesse suas consultas e análises salvas.</p>
+  <form method="post" class="stack">
+    {% csrf_token %}
+    {{ form.as_div }}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <button class="button primary" type="submit">Entrar</button>
+  </form>
+  <p class="auth-footer">Primeiro acesso? <a href="{% url 'register' %}">Criar conta</a></p>
+{% endblock %}

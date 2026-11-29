@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Preferências · CVExplain{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <h1>Preferências</h1>
+</header>
+<div class="preferences-layout">
+  <form method="post" class="stack preferences-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <section class="panel inset preference-card" aria-labelledby="profile-title">
+      <h2 id="profile-title"><label for="{{ form.profile.id_for_label }}">{{ form.profile.label }}</label></h2>
+      <p class="preference-description">Perfil selecionado ao abrir uma CVE.</p>
+      {{ form.profile.errors }}
+      {{ form.profile }}
+    </section>
+    <section class="panel inset preference-card" aria-labelledby="model-title">
+      <h2 id="model-title"><label for="{{ form.model_name.id_for_label }}">{{ form.model_name.label }}</label></h2>
+      <p class="preference-description">Modelo usado para gerar novas análises.</p>
+      {{ form.model_name.errors }}
+      {{ form.model_name }}
+      {% if model_note %}<p class="field-note model-note" role="status">{{ model_note }}</p>{% endif %}
+    </section>
+    <section class="panel inset preference-card" aria-labelledby="theme-title">
+      <h2 id="theme-title">Tema</h2>
+      <label class="theme-toggle" for="{{ form.dark_mode.id_for_label }}">
+        <span>{{ form.dark_mode.label }}</span>
+        <span class="theme-switch">
+          {{ form.dark_mode }}
+          <span class="theme-switch-track" aria-hidden="true"></span>
+        </span>
+      </label>
+      {{ form.dark_mode.errors }}
+    </section>
+    <button class="button primary" type="submit">Salvar preferências</button>
+  </form>
+  <section class="panel inset preference-card preference-security" aria-labelledby="security-title">
+    <h2 id="security-title">Segurança</h2>
+    <a class="button secondary" href="{% url 'password_change' %}">Trocar senha</a>
+  </section>
+</div>
+{% endblock %}

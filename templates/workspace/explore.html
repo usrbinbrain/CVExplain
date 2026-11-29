@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Explorar CVEs · CVExplain{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <h1>Explorar CVEs</h1>
+  <p>Encontre registros na NVD por tecnologia, gravidade ou presença no catálogo CISA KEV.</p>
+</header>
+<section class="panel" aria-labelledby="explore-filters-heading">
+  <div class="panel-head">
+    <h2 id="explore-filters-heading">Filtros de pesquisa</h2>
+    {% if form.is_bound %}<a href="{% url 'explore' %}">Limpar filtros</a>{% endif %}
+  </div>
+  <form class="filters inset" method="get" data-pending="Consultando a NVD…">
+    {{ form.non_field_errors }}{{ form.page.errors }}
+    <div>{{ form.keyword.as_field_group }}</div>
+    <div>{{ form.severity.as_field_group }}</div>
+    <div>{{ form.cvss_version.as_field_group }}</div>
+    <div>{{ form.page_size.as_field_group }}</div>
+    <div class="checkbox-field">{{ form.kev_only }}{{ form.kev_only.label_tag }}{{ form.kev_only.errors }}</div>
+    <button class="button primary pending-indicator" type="submit">Pesquisar na NVD <span aria-hidden="true">→</span></button>
+    <span class="pending-status sr-only" role="status"></span>
+  </form>
+</section>
+{% if error %}<p class="notice error explore-error" role="alert">{{ error }}</p>{% endif %}
+{% if results %}
+<section class="panel result-panel" aria-labelledby="explore-results-heading">
+  <div class="panel-head">
+    <h2 id="explore-results-heading">CVEs mais recentes <span class="count">{{ results.total }} resultado{{ results.total|pluralize }}</span></h2>
+    <a href="{{ results.source_url }}">Ver resposta da NVD <span aria-hidden="true">↗</span></a>
+  </div>
+  {% if results.items %}
+    <ul class="result-list">
+      {% for vulnerability in results.items %}
+      <li>
+        <div class="result-header">
+          <div class="result-title">
+            <a class="cve-link" href="{% url 'detail' vulnerability.cve_id %}">{{ vulnerability.cve_id }}</a>
+            {% include 'includes/severity.html' %}
+            {% if vulnerability.in_kev %}<span class="pill kev-pill">CISA KEV</span>{% endif %}
+          </div>
+          {% if vulnerability.published_at %}
+            <small>Publicada em <time datetime="{{ vulnerability.published_at|date:'c' }}">{{ vulnerability.published_at|date:"d/m/Y" }}</time></small>
+          {% endif %}
+        </div>
+        <p lang="{{ vulnerability.description_language|default:'pt-BR' }}">{{ vulnerability.description|default:"Descrição indisponível."|truncatewords:38 }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty">
+      {% if results.total %}
+        <h3>Nenhuma CVE encontrada nesta página</h3>
+        <p>Volte a uma página anterior para ver os resultados da pesquisa.</p>
+      {% else %}
+        <h3>Nenhuma CVE encontrada</h3>
+        <p>Ajuste os filtros ou tente outro termo.</p>
+        <a href="#id_keyword">Rever filtros</a>
+      {% endif %}
+    </div>
+  {% endif %}
+  {% if results.has_previous or results.has_next %}
+    <nav class="pagination" aria-label="Páginas de resultados">
+      {% if results.has_previous %}<a rel="prev" href="{% querystring page=results.page|add:'-1' %}"><span aria-hidden="true">←</span> Anterior</a>{% endif %}
+      <span class="pagination-current" aria-current="page">Página {{ results.page }}</span>
+      {% if results.has_next %}<a rel="next" href="{% querystring page=results.page|add:'1' %}">Próxima <span aria-hidden="true">→</span></a>{% endif %}
+    </nav>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

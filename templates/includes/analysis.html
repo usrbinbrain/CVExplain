@@ -1,0 +1,44 @@
+<article class="generated" aria-labelledby="analysis-result-title">
+  <header class="analysis-result-head">
+    <p class="analysis-byline">{{ analysis.get_profile_display }} · {{ analysis.model_name }} · <time datetime="{{ analysis.updated_at|date:'c' }}">{{ analysis.updated_at|date:"d/m/Y, H:i" }}</time></p>
+  </header>
+  {% if analysis.profile == 'beginner' %}
+    <h3 id="analysis-result-title">Explicação simplificada</h3>
+    <p class="analysis-summary">{{ analysis.data.simplified_explanation }}</p>
+  {% elif analysis.profile == 'soc' or analysis.profile == 'developer' or analysis.profile == 'pentester' %}
+    <h3 id="analysis-result-title">Explicação técnica</h3>
+    <p class="analysis-summary">{{ analysis.data.technical_explanation }}</p>
+  {% else %}
+    <h3 id="analysis-result-title">Resumo executivo</h3>
+    <p class="analysis-summary">{{ analysis.data.executive_summary }}</p>
+  {% endif %}
+  <h3>Recomendações defensivas</h3>
+  <ul class="recommendations">
+    {% for recommendation in analysis.data.recommendations %}
+      <li>{{ recommendation }}</li>
+    {% empty %}
+      <li>A análise não retornou recomendações.</li>
+    {% endfor %}
+  </ul>
+  <details class="disclosure">
+    <summary>Impacto potencial</summary>
+    <dl class="impact">
+      <div><dt>Operacional</dt><dd>{{ analysis.data.potential_business_impact.operational }}</dd></div>
+      <div><dt>Financeiro</dt><dd>{{ analysis.data.potential_business_impact.financial }}</dd></div>
+      <div><dt>Reputacional</dt><dd>{{ analysis.data.potential_business_impact.reputational }}</dd></div>
+      <div><dt>Segurança dos dados</dt><dd>{{ analysis.data.potential_business_impact.data_security }}</dd></div>
+    </dl>
+  </details>
+  {% if analysis.data.affected_products %}
+    <details class="disclosure">
+      <summary>Produtos citados na análise</summary>
+      <ul>{% for product in analysis.data.affected_products %}<li>{{ product }}</li>{% endfor %}</ul>
+    </details>
+  {% endif %}
+  {% if analysis.data.limitations %}
+    <details class="disclosure">
+      <summary>Limitações da análise</summary>
+      <ul>{% for limitation in analysis.data.limitations %}<li>{{ limitation }}</li>{% endfor %}</ul>
+    </details>
+  {% endif %}
+</article>

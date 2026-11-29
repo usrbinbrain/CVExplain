@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Visão geral · CVExplain{% endblock %}
+{% block content %}
+<section class="hero" aria-labelledby="dashboard-title">
+  <div class="hero-graphic" aria-hidden="true">
+    <div class="radar"><span></span><span></span><span></span><i></i><i></i></div>
+  </div>
+  <div class="hero-content">
+    <p class="hero-kicker">Consulta oficial na NVD</p>
+    <h1 id="dashboard-title">Entenda uma vulnerabilidade</h1>
+    <p>Consulte uma CVE e veja o que verificar no seu ambiente com uma análise defensiva em português.</p>
+    {% include 'includes/lookup.html' %}
+  </div>
+</section>
+<div class="section-heading">
+  <h2>Sua atividade</h2>
+  <a href="{% url 'history' %}">Abrir histórico <span aria-hidden="true">→</span></a>
+</div>
+<dl class="stats">
+  <div class="stat"><dt>CVEs consultadas <span class="stat-icon" aria-hidden="true">⌕</span></dt><dd>{{ stats.total }}</dd></div>
+  <div class="stat"><dt>Gravidade crítica <span class="stat-icon critical-icon" aria-hidden="true">!</span></dt><dd>{{ stats.critical }}</dd></div>
+  <div class="stat"><dt>Presentes no CISA KEV <span class="stat-icon kev-icon" aria-hidden="true">◇</span></dt><dd>{{ stats.kev }}</dd></div>
+  <div class="stat"><dt>Análises salvas <span class="stat-icon" aria-hidden="true">≡</span></dt><dd>{{ analysis_count }}</dd></div>
+</dl>
+<div class="dashboard-grid">
+  <section class="panel">
+    <div class="panel-head"><h2>Consultas recentes</h2></div>
+    {% if recent %}
+      <ul class="records">
+        {% for lookup in recent %}
+          <li>
+            <a href="{% url 'detail' lookup.vulnerability.cve_id %}"><strong class="cve-link">{{ lookup.vulnerability.cve_id }}</strong><time datetime="{{ lookup.consulted_at|date:'c' }}">{{ lookup.consulted_at|date:"d/m/Y, H:i" }}</time></a>
+            {% include 'includes/severity.html' with vulnerability=lookup.vulnerability %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty">
+        <span class="empty-icon" aria-hidden="true"><span class="nav-icon icon-history"></span></span>
+        <h3>Nenhuma consulta recente</h3>
+        <a href="#id_cve_id">Consultar uma CVE <span aria-hidden="true">→</span></a>
+      </div>
+    {% endif %}
+  </section>
+  <section class="panel signals">
+    <div class="panel-head"><h2>Como ler os indicadores</h2></div>
+    <dl class="signal-list">
+      <div><dt>CVSS</dt><dd>Expressa a gravidade técnica da vulnerabilidade.</dd></div>
+      <div><dt>CISA KEV</dt><dd>Identifica vulnerabilidades com exploração conhecida.</dd></div>
+    </dl>
+    <a class="panel-link" href="{% url 'explore' %}">Explorar com filtros <span aria-hidden="true">→</span></a>
+  </section>
+</div>
+{% endblock %}

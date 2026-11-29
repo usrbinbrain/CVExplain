@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="auth-layout">
+  <section class="auth-card panel" aria-labelledby="auth-title">
+    {% block auth_content %}{% endblock %}
+  </section>
+  <aside class="auth-context" aria-labelledby="auth-context-title">
+    <p class="auth-context-meta">Inferência local com Ollama</p>
+    <h2 id="auth-context-title">Entenda uma vulnerabilidade</h2>
+    <p>Consulte o registro oficial na NVD e leia uma análise defensiva em português para o seu perfil.</p>
+  </aside>
+</div>
+{% endblock %}

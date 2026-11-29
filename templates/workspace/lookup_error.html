@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Consultar {{ cve_id }} · CVExplain{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <a class="back-link" href="{% url 'dashboard' %}#id_cve_id"><span aria-hidden="true">←</span> Nova consulta</a>
+  <h1 class="detail-id">{{ cve_id }}</h1>
+</header>
+<section class="panel inset lookup-error-panel" aria-labelledby="lookup-error-title">
+  <p class="unit-tag">Consulta à NVD</p>
+  <h2 id="lookup-error-title">Registro indisponível</h2>
+  <p class="notice error" role="alert">{{ error }}</p>
+  <div class="lookup-error-actions">
+    <a class="button primary" href="{% url 'detail' cve_id %}">Tentar novamente</a>
+    <a class="button secondary" href="{% url 'dashboard' %}#id_cve_id">Consultar outra CVE</a>
+  </div>
+</section>
+{% endblock %}

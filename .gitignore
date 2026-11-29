@@ -1,0 +1,8 @@
+.env
+.venv/
+.preview/
+__pycache__/
+*.py[cod]
+*.sqlite3*
+staticfiles/
+data/

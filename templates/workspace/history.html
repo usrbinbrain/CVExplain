@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Histórico · CVExplain{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <h1>Histórico</h1>
+  <p>Retome as CVEs consultadas e as análises salvas por perfil.</p>
+</header>
+<div class="dashboard-grid history-grid">
+  <section class="panel" aria-labelledby="lookups-heading">
+    <div class="panel-head">
+      <h2 id="lookups-heading">Consultas</h2>
+      <span class="count">{{ lookups.paginator.count }} registro{{ lookups.paginator.count|pluralize }}</span>
+    </div>
+    {% if lookups %}
+      <ul class="records">
+        {% for lookup in lookups %}
+          <li>
+            <a href="{% url 'detail' lookup.vulnerability.cve_id %}">
+              <strong class="cve-link">{{ lookup.vulnerability.cve_id }}</strong>
+              <small><time datetime="{{ lookup.consulted_at|date:'c' }}">{{ lookup.consulted_at|date:"d/m/Y, H:i" }}</time></small>
+            </a>
+            {% include 'includes/severity.html' with vulnerability=lookup.vulnerability %}
+          </li>
+        {% endfor %}
+      </ul>
+      {% if lookups.has_other_pages %}
+        <nav class="pagination" aria-label="Páginas de consultas">
+          {% if lookups.has_previous %}<a href="{% querystring consultas=lookups.previous_page_number %}"><span aria-hidden="true">←</span> Anterior</a>{% endif %}
+          <span class="pagination-current" aria-current="page">Página {{ lookups.number }} de {{ lookups.paginator.num_pages }}</span>
+          {% if lookups.has_next %}<a href="{% querystring consultas=lookups.next_page_number %}">Próxima <span aria-hidden="true">→</span></a>{% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="empty">
+        <h3>Nenhuma consulta salva</h3>
+        <p>As CVEs que você abrir aparecerão aqui.</p>
+        <a href="{% url 'dashboard' %}#id_cve_id">Consultar uma CVE</a>
+      </div>
+    {% endif %}
+  </section>
+  <section class="panel" aria-labelledby="analyses-heading">
+    <div class="panel-head">
+      <h2 id="analyses-heading">Análises</h2>
+      <span class="count">{{ analyses.paginator.count }} registro{{ analyses.paginator.count|pluralize }}</span>
+    </div>
+    {% if analyses %}
+      <ul class="records">
+        {% for analysis in analyses %}
+          <li>
+            <a href="{% url 'detail' analysis.vulnerability.cve_id %}?perfil={{ analysis.profile }}#analise">
+              <strong class="cve-link">{{ analysis.vulnerability.cve_id }}</strong>
+              <small><time datetime="{{ analysis.updated_at|date:'c' }}">{{ analysis.updated_at|date:"d/m/Y, H:i" }}</time></small>
+            </a>
+            <span class="pill">{{ analysis.get_profile_display }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      {% if analyses.has_other_pages %}
+        <nav class="pagination" aria-label="Páginas de análises">
+          {% if analyses.has_previous %}<a href="{% querystring analises=analyses.previous_page_number %}"><span aria-hidden="true">←</span> Anterior</a>{% endif %}
+          <span class="pagination-current" aria-current="page">Página {{ analyses.number }} de {{ analyses.paginator.num_pages }}</span>
+          {% if analyses.has_next %}<a href="{% querystring analises=analyses.next_page_number %}">Próxima <span aria-hidden="true">→</span></a>{% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="empty">
+        <h3>Nenhuma análise salva</h3>
+        <p>Abra uma CVE e gere uma análise para o seu perfil.</p>
+        <a href="{% url 'explore' %}">Explorar CVEs</a>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

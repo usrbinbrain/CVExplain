@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}{{ vulnerability.cve_id }} · CVExplain{% endblock %}
+{% block content %}
+<header class="page-heading detail-heading">
+  <div>
+    <a class="back-link" href="{% url 'dashboard' %}#id_cve_id"><span aria-hidden="true">←</span> Nova consulta</a>
+    <h1 class="detail-id">{{ vulnerability.cve_id }}</h1>
+    <div class="tag-row">
+      {% include 'includes/severity.html' %}
+      {% if vulnerability.cvss_score is not None %}<span class="pill">CVSS {{ vulnerability.cvss_version }} · {{ vulnerability.cvss_score|floatformat:1 }}</span>{% endif %}
+      {% if vulnerability.in_kev %}<span class="pill kev-pill">CISA KEV</span>{% endif %}
+    </div>
+  </div>
+  <a class="button secondary" href="{{ vulnerability.official_url }}">Registro na NVD <span aria-hidden="true">↗</span></a>
+</header>
+{% if cached_source %}<p class="notice">NVD temporariamente indisponível. Registro em cache de {{ vulnerability.cached_at|date:"d/m/Y, H:i" }}.</p>{% endif %}
+<div class="detail-grid">
+  <section class="panel inset source-overview" aria-labelledby="nvd-title">
+    <p class="unit-tag">Fonte oficial · NVD</p>
+    <h2 id="nvd-title">Descrição da vulnerabilidade</h2>
+    <p class="official-description" lang="{% if vulnerability.description %}{{ vulnerability.description_language|default:'pt-BR' }}{% else %}pt-BR{% endif %}">{{ vulnerability.description|default:"Descrição indisponível." }}</p>
+  </section>
+  <section class="panel inset analysis-panel" id="analise" aria-labelledby="analysis-title">
+    <p class="unit-tag">IA local · Ollama</p>
+    <h2 id="analysis-title">Análise defensiva</h2>
+    <p class="muted section-intro">Interpretação em português do registro da NVD. Os impactos descritos são potenciais.</p>
+    <form class="analysis-form" method="post" action="{% url 'analyze' vulnerability.cve_id %}" data-pending="Gerando análise…" aria-describedby="analysis-timing">
+      {% csrf_token %}
+      <div>{{ profile_form.profile.as_field_group }}</div>
+      <button class="button primary pending-indicator" type="submit">Gerar análise <span aria-hidden="true">→</span></button>
+      <span class="pending-status sr-only" role="status"></span>
+    </form>
+    <p class="field-note" id="analysis-timing">A geração pode levar alguns minutos.</p>
+    {% if saved_analyses %}
+      <nav class="saved-profiles" aria-label="Outros perfis com análise salva">
+        <span class="saved-profiles-label">Análises de outros perfis</span>
+        {% for saved in saved_analyses %}
+          <a class="pill" href="?perfil={{ saved.profile }}#analise">{{ saved.get_profile_display }}</a>
+        {% endfor %}
+      </nav>
+    {% endif %}
+    {% if analysis %}
+      {% include 'includes/analysis.html' %}
+    {% else %}
+      <div class="analysis-empty">
+        <h3>Sem análise para este perfil</h3>
+      </div>
+    {% endif %}
+  </section>
+  <section class="panel inset source-panel" aria-labelledby="record-title">
+    <h2 id="record-title">Dados do registro da NVD</h2>
+    <dl class="metadata">
+      <div><dt>Publicação</dt><dd>{{ vulnerability.published_at|date:"d/m/Y"|default:"Indisponível" }}</dd></div>
+      <div><dt>Última atualização</dt><dd>{{ vulnerability.modified_at|date:"d/m/Y"|default:"Indisponível" }}</dd></div>
+      <div><dt>Status da NVD</dt><dd>{{ vulnerability.status|default:"Indisponível" }}</dd></div>
+      <div><dt>CISA KEV</dt><dd>{% if vulnerability.in_kev %}Catalogada{% if vulnerability.kev_added_at %} em {{ vulnerability.kev_added_at|date:"d/m/Y" }}{% endif %}{% else %}Sem registro na resposta da NVD{% endif %}</dd></div>
+      <div><dt>Categoria CWE</dt><dd>{{ vulnerability.cwes|join:", "|default:"Indisponível" }}</dd></div>
+      {% if vulnerability.cvss_source %}<div><dt>Fonte do CVSS</dt><dd>{{ vulnerability.cvss_source }}</dd></div>{% endif %}
+    </dl>
+    <div class="record-disclosures">
+      {% if vulnerability.cvss_vector %}
+        <details class="disclosure">
+          <summary>Vetor CVSS</summary>
+          <p class="vector"><code>{{ vulnerability.cvss_vector }}</code></p>
+        </details>
+      {% endif %}
+      <details class="disclosure">
+        <summary>Critérios CPE ({{ vulnerability.affected_products|length }})</summary>
+        {% if vulnerability.affected_products %}
+          <p class="muted">A aplicabilidade depende das condições de configuração descritas na NVD.</p>
+          <ul class="cpe-list">
+            {% for item in vulnerability.affected_products %}
+              <li><strong>{{ item.vendor }} · {{ item.product }}</strong><br><code>{{ item.cpe }}</code>
+                {% if item.version_start_including %}<br>Versão inicial inclusiva: {{ item.version_start_including }}{% endif %}
+                {% if item.version_start_excluding %}<br>Versão inicial exclusiva: {{ item.version_start_excluding }}{% endif %}
+                {% if item.version_end_including %}<br>Versão final inclusiva: {{ item.version_end_including }}{% endif %}
+                {% if item.version_end_excluding %}<br>Versão final exclusiva: {{ item.version_end_excluding }}{% endif %}
+                {% if item.requires_context %}<br>Critério dependente de outras condições de configuração.{% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p>Critérios CPE indisponíveis na resposta da NVD.</p>
+        {% endif %}
+      </details>
+      <details class="disclosure">
+        <summary>Referências da NVD ({{ vulnerability.references|length }})</summary>
+        {% if vulnerability.references %}
+          <ul class="source-links">
+            {% for reference in vulnerability.references %}<li><a href="{{ reference.url }}" rel="noreferrer">{{ reference.url }}</a></li>{% endfor %}
+          </ul>
+        {% else %}
+          <p>Nenhuma referência disponível.</p>
+        {% endif %}
+      </details>
+    </div>
+  </section>
+</div>
+{% endblock %}

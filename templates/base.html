@@ -1,0 +1,52 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR"{% if user.is_authenticated and user.preference.dark_mode %} data-theme="dark"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CVExplain{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'vulnvoice.css' %}">
+  <script src="{% static 'vulnvoice.js' %}" defer></script>
+</head>
+<body class="{% if user.is_authenticated %}app-shell{% else %}guest-shell{% endif %}">
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+  {% if user.is_authenticated %}
+    {% with route=request.resolver_match.url_name %}
+      <header class="topbar">
+        <div class="topbar-inner">
+          <a class="brand" href="{% url 'dashboard' %}">
+            {% include 'includes/mark.html' %}
+            <span>CVExplain</span>
+          </a>
+          <nav class="navigation" aria-label="Navegação principal">
+            <a href="{% url 'dashboard' %}" {% if route == 'dashboard' or route == 'lookup' %}aria-current="page"{% endif %}><span class="nav-icon icon-overview" aria-hidden="true"></span>Visão geral</a>
+            <a href="{% url 'explore' %}" aria-label="Explorar CVEs" {% if route == 'explore' %}aria-current="page"{% endif %}><span class="nav-icon icon-search" aria-hidden="true"></span><span>Explorar<span class="nav-label-detail"> CVEs</span></span></a>
+            <a href="{% url 'history' %}" {% if route == 'history' %}aria-current="page"{% endif %}><span class="nav-icon icon-history" aria-hidden="true"></span>Histórico</a>
+            <a href="{% url 'preferences' %}" {% if route == 'preferences' %}aria-current="page"{% elif route == 'password_change' %}aria-current="location"{% endif %}><span class="nav-icon icon-settings" aria-hidden="true"></span>Preferências</a>
+          </nav>
+          <div class="account">
+            <span class="avatar" aria-hidden="true">{{ user.username|first|upper }}</span>
+            <span class="account-name">{{ user.username }}</span>
+            <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="text-button" type="submit">Sair</button></form>
+          </div>
+        </div>
+      </header>
+    {% endwith %}
+  {% else %}
+    <header class="guest-header">
+      <a class="brand" href="{% url 'login' %}">
+        {% include 'includes/mark.html' %}
+        <span>CVExplain</span>
+      </a>
+    </header>
+  {% endif %}
+  <main id="conteudo" tabindex="-1" class="{% if user.is_authenticated %}main{% else %}guest-main{% endif %}">
+    {% if messages %}
+      <div class="messages" aria-live="polite">
+        {% for message in messages %}<p class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
